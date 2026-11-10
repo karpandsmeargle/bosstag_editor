@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package monumenta;
+
+option java_multiple_files = true;
+option java_package = "com.karpandsmeargle.editor.client.grpc";
+option java_outer_classname = "MonumentaProto";
+
+service MonumentaFetcher {
+    rpc EditorToMainhand(EditorToMainhandRequest) returns (Empty);
+    rpc MainhandToEditor(Empty) returns (TagList);
+    rpc AllInfo(Empty) returns (AllInfoResponse);
+}
+
+message Empty {}
+
+message EditorToMainhandRequest {
+    map<string, TagValues> tag_list = 1;
+}
+
+message TagList {
+    map<string, TagValues> tag_list = 1;
+}
+
+message TagValues {
+    map<string, string> values = 1;
+}
+
+message AllInfoResponse {
+    repeated BosstagInfo tags = 1;
+}
+
+message BosstagInfo {
+    string name = 1;
+    optional string description = 2;
+    bool deprecated = 3;
+    repeated ParameterInfo parameters = 4;
+}
+
+message ParameterInfo {
+    string name = 1;
+    string type = 2;
+    optional string description = 3;
+    bool deprecated = 4;
+}

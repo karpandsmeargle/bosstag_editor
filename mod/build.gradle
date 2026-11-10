@@ -1,6 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
+	id 'com.google.protobuf' version "${protobuf_plugin_version}"
 }
 
 version = project.mod_version
@@ -17,6 +18,8 @@ repositories {
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
 }
+
+def grpcVersion = project.grpc_version
 
 loom {
 	splitEnvironmentSourceSets()
@@ -39,11 +42,29 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	// gRPC
-	def grpcVersion = project.grpc_version
 	include implementation("io.grpc:grpc-netty-shaded:${grpcVersion}")
 	include implementation("io.grpc:grpc-protobuf:${grpcVersion}")
 	include implementation("io.grpc:grpc-stub:${grpcVersion}")
+	include implementation("com.google.protobuf:protobuf-java:${protobuf_runtime_version}")
 	compileOnly "org.apache.tomcat:annotations-api:6.0.53"
+}
+
+protobuf {
+	protoc {
+		artifact = "com.google.protobuf:protoc:${protobuf_version}"
+	}
+	plugins {
+		grpc {
+			artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}"
+		}
+	}
+	generateProtoTasks {
+		all().each { task ->
+			task.plugins {
+				grpc {}
+			}
+		}
+	}
 }
 
 processResources {
